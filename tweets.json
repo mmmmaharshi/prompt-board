@@ -2,7 +2,7 @@
   {
     "url": "https://x.com/knowixbuilds/status/2129684681549287833",
     "author": "@knowixbuilds",
-    "text": "Paste this into Opus 5.5 before your codebase gets any bigger.\n\n\"Question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. Have extreme simplicity, strictly typed code, discriminated unions, and look up AI linting rules.\"\n\nIn my run: \n- 21,626 lines to 8,534\n- 5,193 branches to 2,304.\n\nKudos to @gabriel1",
+    "text": "\"Question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. Have extreme simplicity, strictly typed code, discriminated unions, and look up AI linting rules.\"",
     "category": "Code quality",
     "tags": [
       "simplicity",

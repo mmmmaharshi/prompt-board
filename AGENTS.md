@@ -15,3 +15,5 @@ Single-context: `GLOSSARY.md` at the root and `docs/adr/`. See `docs/agents/doma
 For any code search that needs syntax or structure, use ast-grep. Use text search only when the user asks for it.
 
 Follow [coding-standards](https://github.com/mmmmaharshi/skills) on every code change. Install it with `npx skills@latest add mmmmaharshi/skills --skill coding-standards --agent universal -y`.
+
+Store only the prompt text in tweets.json. Drop the intro, the author's results, and the kudos — the goal is a clean prompt library.
