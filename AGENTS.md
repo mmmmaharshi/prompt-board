@@ -1,0 +1,17 @@
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical triage roles using the default label names. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root and `docs/adr/`. See `docs/agents/domain.md`.
+
+For any code search that needs syntax or structure, use ast-grep. Use text search only when the user asks for it.
+
+Follow [coding-standards](https://github.com/mmmmaharshi/skills) on every code change. Install it with `npx skills@latest add mmmmaharshi/skills --skill coding-standards --agent universal -y`.
