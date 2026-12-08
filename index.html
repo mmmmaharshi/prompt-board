@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0f14">
+<title>Prompt Board</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #151922;
+    --border: #232a38;
+    --text: #e6e9ef;
+    --muted: #8b93a7;
+    --accent: #7c9cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 40px 20px 80px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+  .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  input[type="search"] {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 15px; outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--muted); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #0d0f14; font-weight: 600; }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+  .card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .author { color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .author:hover { text-decoration: underline; }
+  .date { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .card p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+  .empty, .error { text-align: center; padding: 60px 0; color: var(--muted); }
+  .error { color: #ff8b8b; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Prompt Board</h1>
+    <span class="count" id="count"></span>
+  </header>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search tweets, authors, tags…" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+  <main id="list"></main>
+  <footer>Add a tweet: paste the link in chat → the agent updates tweets.json → push.</footer>
+</div>
+<script>
+(async () => {
+  const list = document.getElementById('list');
+  const chipsEl = document.getElementById('chips');
+  const searchEl = document.getElementById('search');
+  const countEl = document.getElementById('count');
+
+  let tweets;
+  try {
+    const res = await fetch('tweets.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    tweets = await res.json();
+  } catch {
+    const div = document.createElement('div');
+    div.className = 'error';
+    div.textContent = 'Could not load tweets.json. If you opened this file directly, serve it instead: bunx serve .';
+    list.appendChild(div);
+    return;
+  }
+
+  tweets.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
+  countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
+
+  const cats = [...new Set(tweets.map(t => t.category || 'Other'))];
+  let activeCat = 'All';
+  let query = '';
+
+  function renderChips() {
+    chipsEl.replaceChildren();
+    for (const c of ['All', ...cats]) {
+      const n = c === 'All' ? tweets.length : tweets.filter(t => (t.category || 'Other') === c).length;
+      const b = document.createElement('button');
+      b.className = 'chip' + (c === activeCat ? ' active' : '');
+      b.textContent = c + ' (' + n + ')';
+      b.onclick = () => { activeCat = c; render(); };
+      chipsEl.appendChild(b);
+    }
+  }
+
+  function matches(t) {
+    if (activeCat !== 'All' && (t.category || 'Other') !== activeCat) return false;
+    if (!query) return true;
+    const hay = [t.text, t.author, t.category, ...(t.tags || [])].join(' ').toLowerCase();
+    return hay.includes(query);
+  }
+
+  function card(t) {
+    const el = document.createElement('article');
+    el.className = 'card';
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const author = document.createElement('a');
+    author.className = 'author';
+    author.href = t.url || '#';
+    author.target = '_blank';
+    author.rel = 'noopener noreferrer';
+    author.textContent = t.author || 'unknown';
+    const date = document.createElement('span');
+    date.className = 'date';
+    date.textContent = t.added || '';
+    head.append(author, date);
+
+    const p = document.createElement('p');
+    p.textContent = t.text || '';
+
+    const tags = document.createElement('div');
+    tags.className = 'tags';
+    for (const tag of t.tags || []) {
+      const s = document.createElement('span');
+      s.className = 'tag';
+      s.textContent = '#' + tag;
+      tags.appendChild(s);
+    }
+
+    el.append(head, p, tags);
+    return el;
+  }
+
+  function render() {
+    renderChips();
+    list.replaceChildren();
+    const visible = tweets.filter(matches);
+    if (!visible.length) {
+      const div = document.createElement('div');
+      div.className = 'empty';
+      div.textContent = tweets.length
+        ? 'No tweets match.'
+        : 'Nothing here yet. Paste a tweet link in chat and the agent will add it to tweets.json.';
+      list.appendChild(div);
+      return;
+    }
+    const groups = {};
+    for (const t of visible) (groups[t.category || 'Other'] ||= []).push(t);
+    for (const [cat, items] of Object.entries(groups)) {
+      const section = document.createElement('section');
+      const h2 = document.createElement('h2');
+      h2.textContent = cat;
+      section.appendChild(h2);
+      for (const t of items) section.appendChild(card(t));
+      list.appendChild(section);
+    }
+  }
+
+  searchEl.addEventListener('input', () => {
+    query = searchEl.value.trim().toLowerCase();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
