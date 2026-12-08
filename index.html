@@ -91,26 +91,27 @@
   tweets.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
   countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
 
-  const cats = [...new Set(tweets.map(t => t.category || 'Other'))];
-  let activeCat = 'All';
+  const primary = t => (t.tags || [])[0] || 'Other';
+  const allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
+  let activeTag = 'All';
   let query = '';
 
   function renderChips() {
     chipsEl.replaceChildren();
-    for (const c of ['All', ...cats]) {
-      const n = c === 'All' ? tweets.length : tweets.filter(t => (t.category || 'Other') === c).length;
+    for (const c of ['All', ...allTags]) {
+      const n = c === 'All' ? tweets.length : tweets.filter(t => (t.tags || []).includes(c)).length;
       const b = document.createElement('button');
-      b.className = 'chip' + (c === activeCat ? ' active' : '');
+      b.className = 'chip' + (c === activeTag ? ' active' : '');
       b.textContent = c + ' (' + n + ')';
-      b.onclick = () => { activeCat = c; render(); };
+      b.onclick = () => { activeTag = c; render(); };
       chipsEl.appendChild(b);
     }
   }
 
   function matches(t) {
-    if (activeCat !== 'All' && (t.category || 'Other') !== activeCat) return false;
+    if (activeTag !== 'All' && !(t.tags || []).includes(activeTag)) return false;
     if (!query) return true;
-    const hay = [t.text, t.author, t.category, ...(t.tags || [])].join(' ').toLowerCase();
+    const hay = [t.text, t.author, ...(t.tags || [])].join(' ').toLowerCase();
     return hay.includes(query);
   }
 
@@ -161,7 +162,7 @@
       return;
     }
     const groups = {};
-    for (const t of visible) (groups[t.category || 'Other'] ||= []).push(t);
+    for (const t of visible) (groups[primary(t)] ||= []).push(t);
     for (const [cat, items] of Object.entries(groups)) {
       const section = document.createElement('section');
       const h2 = document.createElement('h2');

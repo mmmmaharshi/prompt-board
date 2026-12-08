@@ -3,8 +3,8 @@
     "url": "https://x.com/knowixbuilds/status/2129684681549287833",
     "author": "@knowixbuilds",
     "text": "\"Question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. Have extreme simplicity, strictly typed code, discriminated unions, and look up AI linting rules.\"",
-    "category": "Code quality",
     "tags": [
+      "code-quality",
       "anti-abstraction",
       "cut-branches",
       "loc-reduction",
