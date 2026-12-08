@@ -10,8 +10,7 @@
       "loc-reduction",
       "strictly-typed",
       "discriminated-unions",
-      "ai-linting",
-      "opus-5.5"
+      "ai-linting"
     ],
     "added": "2026-12-08"
   }

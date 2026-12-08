@@ -20,3 +20,5 @@ Store only the prompt text in tweets.json. Drop the intro, the author's results,
 There is one classification field: tags. No separate category field. The first tag is the prompt's goal in hyphenated lowercase; the rest are facets.
 
 Tags should be specific facets of the prompt — the technique, the target, the tool it names, and the measurable outcome — not generic labels. Go deeper than two or three broad words.
+
+Never tag model names (Opus, GPT, Claude, Gemini, …). Tags describe the prompt, not the model it was run on.
