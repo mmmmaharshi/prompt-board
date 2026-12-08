@@ -5,9 +5,13 @@
     "text": "\"Question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. Have extreme simplicity, strictly typed code, discriminated unions, and look up AI linting rules.\"",
     "category": "Code quality",
     "tags": [
-      "simplicity",
-      "reduce-complexity",
-      "strictly-typed"
+      "anti-abstraction",
+      "cut-branches",
+      "loc-reduction",
+      "strictly-typed",
+      "discriminated-unions",
+      "ai-linting",
+      "opus-5.5"
     ],
     "added": "2026-12-08"
   }

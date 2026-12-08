@@ -17,3 +17,5 @@ For any code search that needs syntax or structure, use ast-grep. Use text searc
 Follow [coding-standards](https://github.com/mmmmaharshi/skills) on every code change. Install it with `npx skills@latest add mmmmaharshi/skills --skill coding-standards --agent universal -y`.
 
 Store only the prompt text in tweets.json. Drop the intro, the author's results, and the kudos — the goal is a clean prompt library.
+
+Tags should be specific facets of the prompt — the technique, the target, the tool it names, and the measurable outcome — not generic labels. Go deeper than two or three broad words.
