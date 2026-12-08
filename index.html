@@ -92,7 +92,7 @@
   countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
 
   const primary = t => (t.tags || [])[0] || 'Other';
-  const allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
+  let allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
   let activeTag = 'All';
   let query = '';
 
@@ -179,6 +179,24 @@
   });
 
   render();
+
+  // Live reload: re-render when the data file changes on disk.
+  let snapshot = JSON.stringify(tweets);
+  setInterval(async () => {
+    try {
+      const res = await fetch('tweets.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = await res.json();
+      const next = JSON.stringify(fresh);
+      if (next === snapshot) return;
+      snapshot = next;
+      tweets = fresh;
+      tweets.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
+      countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
+      allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
+      render();
+    } catch {}
+  }, 800);
 })();
 </script>
 </body>
