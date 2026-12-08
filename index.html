@@ -3,56 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0f14">
+<meta name="theme-color" content="#ffffff">
 <title>Prompt Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0f14;
-    --card: #151922;
-    --border: #232a38;
-    --text: #e6e9ef;
-    --muted: #8b93a7;
-    --accent: #7c9cff;
+    color-scheme: light;
+    --canvas: #fff;
+    --ink: #000;
+    --ink-2: rgb(0 0 0 / 64%);
+    --ink-3: rgb(0 0 0 / 56%);
+    --line: rgb(0 0 0 / 10%);
+    --control-line: rgb(0 0 0 / 54%);
+    --hover: rgb(0 0 0 / 5%);
+    --pressed: rgb(0 0 0 / 9%);
+    --radius: 8px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  * { box-sizing: border-box; }
+
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    padding: 40px 20px 80px;
+    padding-block: 64px;
+    padding-inline: 24px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.6;
   }
-  .wrap { max-width: 880px; margin: 0 auto; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
-  .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
-  .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+  .wrap {
+    max-inline-size: 720px;
+    margin-inline: auto;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: 40px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .count {
+    color: var(--ink-3);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  search {
+    display: block;
+    margin-block-end: 40px;
+  }
+
+  .field {
+    margin-block-end: 16px;
+  }
+
   input[type="search"] {
-    width: 100%; padding: 12px 16px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    font-size: 15px; outline: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 1rem;
+    color: inherit;
+    background: var(--canvas);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
   }
-  input[type="search"]:focus { border-color: var(--accent); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  input[type="search"]::placeholder {
+    color: var(--ink-3);
+  }
+
+  input[type="search"]:hover {
+    border-color: var(--ink-2);
+  }
+
+  input[type="search"]:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-color: var(--ink);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    gap: 8px;
+  }
+
   .chip {
-    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
-    background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-2);
+    background: var(--hover);
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    min-block-size: 32px;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
   }
-  .chip:hover { color: var(--text); border-color: var(--muted); }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #0d0f14; font-weight: 600; }
-  section { margin-bottom: 32px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
-  .card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  .author { color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
-  .author:hover { text-decoration: underline; }
-  .date { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .card p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
-  .empty, .error { text-align: center; padding: 60px 0; color: var(--muted); }
-  .error { color: #ff8b8b; padding: 40px 0; }
-  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+
+  .chip:hover {
+    background: var(--pressed);
+    color: var(--ink);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  .chip:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .chip {
+      min-block-size: 44px;
+      padding-inline: 16px;
+    }
+  }
+
+  section {
+    margin-block-end: 48px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .tweets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tweets > li + li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .card {
+    padding-block: 20px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .author {
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .author:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .author:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .date {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .card p {
+    margin: 8px 0 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .empty {
+    padding-block: 48px;
+    color: var(--ink-3);
+  }
+
+  .error {
+    padding-block: 48px;
+  }
+
+  footer {
+    margin-block-start: 64px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding-block: 32px;
+    }
+
+    header {
+      margin-block-end: 32px;
+    }
+
+    h1 {
+      font-size: 1.375rem;
+    }
+  }
 </style>
 </head>
 <body>
@@ -61,12 +267,16 @@
     <h1>Prompt Board</h1>
     <span class="count" id="count"></span>
   </header>
-  <div class="controls">
-    <input type="search" id="search" placeholder="Search tweets, authors, tags…" autocomplete="off">
-    <div class="chips" id="chips"></div>
-  </div>
+  <search>
+    <div class="field">
+      <label class="visually-hidden" for="search">Search prompts</label>
+      <input type="search" id="search" placeholder="Search prompts, authors, tags" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by tag"></div>
+  </search>
+  <p class="visually-hidden" role="status" id="status"></p>
   <main id="list"></main>
-  <footer>Add a tweet: paste the link in chat → the agent updates tweets.json → push.</footer>
+  <footer>Paste a tweet link in chat to add it to the board.</footer>
 </div>
 <script>
 (async () => {
@@ -74,6 +284,7 @@
   const chipsEl = document.getElementById('chips');
   const searchEl = document.getElementById('search');
   const countEl = document.getElementById('count');
+  const statusEl = document.getElementById('status');
 
   let tweets;
   try {
@@ -91,6 +302,7 @@
   tweets.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
   countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
 
+  const label = s => s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
   const primary = t => (t.tags || [])[0] || 'Other';
   let allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
   let activeTag = 'All';
@@ -101,8 +313,10 @@
     for (const c of ['All', ...allTags]) {
       const n = c === 'All' ? tweets.length : tweets.filter(t => (t.tags || []).includes(c)).length;
       const b = document.createElement('button');
-      b.className = 'chip' + (c === activeTag ? ' active' : '');
-      b.textContent = c + ' (' + n + ')';
+      b.type = 'button';
+      b.className = 'chip';
+      b.setAttribute('aria-pressed', String(c === activeTag));
+      b.textContent = label(c) + ' (' + n + ')';
       b.onclick = () => { activeTag = c; render(); };
       chipsEl.appendChild(b);
     }
@@ -152,11 +366,12 @@
     renderChips();
     list.replaceChildren();
     const visible = tweets.filter(matches);
+    statusEl.textContent = visible.length + (visible.length === 1 ? ' prompt shown' : ' prompts shown');
     if (!visible.length) {
       const div = document.createElement('div');
       div.className = 'empty';
       div.textContent = tweets.length
-        ? 'No tweets match.'
+        ? 'No prompts match.'
         : 'Nothing here yet. Paste a tweet link in chat and the agent will add it to tweets.json.';
       list.appendChild(div);
       return;
@@ -166,9 +381,15 @@
     for (const [cat, items] of Object.entries(groups)) {
       const section = document.createElement('section');
       const h2 = document.createElement('h2');
-      h2.textContent = cat;
-      section.appendChild(h2);
-      for (const t of items) section.appendChild(card(t));
+      h2.textContent = label(cat);
+      const ul = document.createElement('ul');
+      ul.className = 'tweets';
+      for (const t of items) {
+        const li = document.createElement('li');
+        li.appendChild(card(t));
+        ul.appendChild(li);
+      }
+      section.append(h2, ul);
       list.appendChild(section);
     }
   }
