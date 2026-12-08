@@ -198,24 +198,10 @@
   }
 
   .card p {
-    margin: 8px 0 12px;
+    margin: 8px 0 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     text-wrap: pretty;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .tag {
-    padding: 2px 8px;
-    font-size: 0.75rem;
-    color: var(--ink-3);
-    border: 1px solid var(--line);
-    border-radius: 999px;
   }
 
   .empty {
@@ -350,16 +336,7 @@
     const p = document.createElement('p');
     p.textContent = t.text || '';
 
-    const tags = document.createElement('div');
-    tags.className = 'tags';
-    for (const tag of t.tags || []) {
-      const s = document.createElement('span');
-      s.className = 'tag';
-      s.textContent = '#' + tag;
-      tags.appendChild(s);
-    }
-
-    el.append(head, p, tags);
+    el.append(head, p);
     return el;
   }
 
