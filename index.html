@@ -142,17 +142,6 @@
     }
   }
 
-  section {
-    margin-block-end: 48px;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--ink-2);
-  }
-
   .tweets {
     list-style: none;
     margin: 0;
@@ -293,7 +282,6 @@
   countEl.textContent = tweets.length + (tweets.length === 1 ? ' tweet' : ' tweets');
 
   const label = s => s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
-  const primary = t => (t.tags || [])[0] || 'Other';
   let allTags = [...new Set(tweets.flatMap(t => t.tags || []))];
   let activeTag = 'All';
   let query = '';
@@ -357,22 +345,14 @@
       list.appendChild(div);
       return;
     }
-    const groups = {};
-    for (const t of visible) (groups[primary(t)] ||= []).push(t);
-    for (const [cat, items] of Object.entries(groups)) {
-      const section = document.createElement('section');
-      const h2 = document.createElement('h2');
-      h2.textContent = label(cat);
-      const ul = document.createElement('ul');
-      ul.className = 'tweets';
-      for (const t of items) {
-        const li = document.createElement('li');
-        li.appendChild(card(t));
-        ul.appendChild(li);
-      }
-      section.append(h2, ul);
-      list.appendChild(section);
+    const ul = document.createElement('ul');
+    ul.className = 'tweets';
+    for (const t of visible) {
+      const li = document.createElement('li');
+      li.appendChild(card(t));
+      ul.appendChild(li);
     }
+    list.appendChild(ul);
   }
 
   searchEl.addEventListener('input', () => {
